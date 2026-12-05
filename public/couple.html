@@ -4,12 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>คู่มือคู่รัก · หนึ่งหรือสอง</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="theme-color" content="#22322B" />
 <meta name="description" content="คู่มือสำหรับคู่รัก ครอบคลุมความสัมพันธ์ การอยู่ร่วมกัน การเงิน การแชร์ข้อมูล กฎหมาย และการรับมือเมื่อความสัมพันธ์สิ้นสุด" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500;600&family=Noto+Serif+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles-couple.css?v=1" />
-<link rel="stylesheet" href="extra.css?v=1" />
+<link rel="stylesheet" href="styles-couple.css?v=2" />
+<link rel="stylesheet" href="extra.css?v=2" />
 </head>
 <body>
 <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
@@ -21,14 +25,14 @@
     <div class="brand">
       <div class="brand__mark">คู่</div>
       <div class="brand__text">
-        <p class="brand__kicker">คู่มือสำหรับสองคน</p>
-        <h1 class="brand__title">สิ่งที่ควรรู้ก่อนใช้ชีวิตร่วมกัน</h1>
+        <p class="brand__kicker" data-i18n="bkC">คู่มือสำหรับสองคน</p>
+        <h1 class="brand__title" data-i18n="btC">สิ่งที่ควรรู้ก่อนใช้ชีวิตร่วมกัน</h1>
       </div>
     </div>
-    <nav class="switch" aria-label="สลับคู่มือ">
-      <a href="./" class="switch__home">หน้าแรก</a>
-      <a href="single.html" class="">คนโสด</a>
-      <a href="couple.html" class="is-current">คู่รัก</a>
+    <nav class="switch" aria-label="guides">
+      <a href="./" class="switch__home" data-i18n="home">หน้าแรก</a>
+      <a href="single.html" class="" data-i18n="nSingle">คนโสด</a>
+      <a href="couple.html" class="is-current" data-i18n="nCouple">คู่รัก</a>
     </nav>
     <div class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
@@ -39,8 +43,7 @@
   <div class="sidebar__foot">
     <p class="sidebar__meta" id="tocMeta">14 บท · 109 หัวข้อย่อย</p>
     <button class="ghost-btn" id="printBtn" type="button">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"></path><rect x="4" y="9" width="16" height="7" rx="2"></rect><path d="M7 16h10v5H7z"></path></svg>
-      พิมพ์บทนี้
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"></path><rect x="4" y="9" width="16" height="7" rx="2"></rect><path d="M7 16h10v5H7z"></path></svg> <span data-i18n="print">พิมพ์บทนี้</span>
     </button>
   </div>
 </aside>
@@ -57,33 +60,28 @@
       <span class="topbar__chapter" id="crumbChapter">เริ่มต้น</span>
     </div>
     <div class="topbar__right">
-      <div class="say-toggle" role="group" aria-label="รูปแบบบทพูดตัวอย่าง">
-        <span>บทพูด</span>
-        <button type="button" data-say="m" aria-pressed="true">ผม…ครับ</button>
-        <button type="button" data-say="f" aria-pressed="false">หนู…ค่ะ</button>
-      </div>
+      <button class="tb-btn" id="saveImg" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2"></circle><path d="m21 16-5-5-8 8"></path></svg><span data-i18n="save">บันทึกเป็นภาพ</span></button>
+      <button class="tb-btn tb-btn--lang" id="langBtn" type="button">EN</button>
       <span class="topbar__count" id="tabCount"></span>
     </div>
   </header>
 
   <div class="stage">
     <section class="hero" id="hero">
-      <p class="hero__kicker">ฉบับปรับปรุง · ธันวาคม 2026</p>
-      <h2 class="hero__title">ความรักที่ดีทำให้คุณ<br /><em>มีพื้นที่เติบโต</em> ไม่ใช่แคบลง</h2>
-      <p class="hero__lead">
+      <p class="hero__kicker" data-i18n="hk">ฉบับปรับปรุง · ธันวาคม 2026</p>
+      <h2 class="hero__title" data-i18n="htC">ความรักที่ดีทำให้คุณ<br /><em>มีพื้นที่เติบโต</em> ไม่ใช่แคบลง</h2>
+      <p class="hero__lead" data-i18n="hlC">
         คู่มือนี้รวบรวมสิ่งที่คู่รักควรรู้และระวังไว้ในที่เดียว ตั้งแต่การคุยเรื่องเงิน
         การเขียนข้อตกลงการอยู่ร่วมกัน การแชร์ข้อมูลส่วนตัว ไปจนถึงหลักกฎหมายไทย
         และขั้นตอนรับมือเมื่อความสัมพันธ์เปลี่ยนไป
       </p>
       <div class="hero__stats">
-        <div><strong id="statCh">14</strong><span>บท</span></div>
-        <div><strong id="statTabs">109</strong><span>หัวข้อย่อย</span></div>
-        <div><strong>7</strong><span>แบบฟอร์ม</span></div>
-        <div><strong>3</strong><span>สายด่วนสำคัญ</span></div>
+        <div><strong id="statCh">14</strong><span data-i18n="sCh">บท</span></div>
+        <div><strong id="statTabs">109</strong><span data-i18n="sTabs">หัวข้อย่อย</span></div>
+        <div><strong>7</strong><span data-i18n="sForm">แบบฟอร์ม</span></div>
+        <div><strong>3</strong><span data-i18n="sHot">สายด่วนสำคัญ</span></div>
       </div>
-      <p class="hero__note">
-        เลือกหัวข้อจากสารบัญด้านซ้ายได้ทันที เนื้อหาจะเปิดทางขวา และมีแท็บหัวข้อย่อยให้เลือกอีกชั้น
-      </p>
+      <p class="hero__note" data-i18n="hn">เลือกหัวข้อจากสารบัญด้านซ้าย เนื้อหาทั้งบทอยู่ในหน้าเดียว และสารบัญจะเลื่อนตามตำแหน่งที่คุณอ่านอยู่</p>
     </section>
 
     <article class="chapter" id="chapter" aria-live="polite">
@@ -103,11 +101,14 @@
 
       <nav class="pager" id="pager" aria-label="ไปบทถัดไป"></nav>
     </article>
+    <footer class="notice" id="notice" data-i18n="notice"></footer>
   </div>
 </main>
+<button class="secpill" id="secPill" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"></path></svg><span></span></button>
 </div>
 
-<script src="data-couple.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="i18n.js?v=2"></script>
+<script src="data-couple.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

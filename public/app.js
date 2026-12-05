@@ -1,6 +1,19 @@
 (function () {
   const GKEY = document.documentElement.getAttribute("data-guide");
-  const { chapters } = window.GUIDES[GKEY];
+  const BASE = window.GUIDES[GKEY].chapters;
+  const I = window.I18N, EN = (I.en && I.en[GKEY]) || {};
+  let lang = "th";
+  try { lang = localStorage.getItem("lang") || "th"; } catch (e) {}
+  let chapters = BASE;
+  function localize() {
+    chapters = lang === "en" ? BASE.map((c) => {
+      const e = EN[c.id];
+      return e ? Object.assign({}, c, { title: e[0], short: e[1], summary: e[2], advice: e[3],
+        tabs: c.tabs.map((t, j) => Object.assign({}, t, { title: (e[4] && e[4][j]) || t.title })) }) : c;
+    }) : BASE;
+  }
+  function U(k) { const v = I.ui[lang] && I.ui[lang][k]; return v == null ? I.ui.th[k] : v; }
+  localize();
 
   const navEl = document.getElementById("nav");
   const searchEl = document.getElementById("search");
@@ -50,7 +63,7 @@
     if (!list.length) {
       const p = document.createElement("p");
       p.className = "nav__empty";
-      p.textContent = "ไม่พบหัวข้อที่ตรงกัน";
+      p.textContent = U("none");
       navEl.appendChild(p);
       return;
     }
@@ -61,7 +74,7 @@
       if (!q && prevNumbered !== numbered) {
         const g = document.createElement("p");
         g.className = "nav__group";
-        g.textContent = numbered ? "บททั้งหมด" : "เริ่มต้น";
+        g.textContent = numbered ? U("allCh") : U("startGrp");
         navEl.appendChild(g);
         prevNumbered = numbered;
       }
@@ -76,11 +89,27 @@
       b.addEventListener("click", () => {
         state = { ch: i, tab: 0 };
         render();
-        closeNav();
+        if (!(c.tabs.length > 1 && window.innerWidth <= 1040)) closeNav();
         topOfView();
       });
       navEl.appendChild(b);
+      if (i === state.ch && c.tabs.length > 1 && !q) {
+        const ol = document.createElement("ol");
+        ol.className = "nav__sub";
+        c.tabs.forEach((t, j) => {
+          const li = document.createElement("li");
+          const sb = document.createElement("button");
+          sb.type = "button";
+          sb.setAttribute("data-i", j);
+          sb.textContent = t.title;
+          sb.addEventListener("click", () => { goSec(j); if (window.innerWidth <= 1040) closeNav(); });
+          li.appendChild(sb);
+          ol.appendChild(li);
+        });
+        navEl.appendChild(ol);
+      }
     });
+    markSub();
   }
 
   function cleanTab(s) {
@@ -99,34 +128,15 @@
 
     hero.style.display = state.ch === 0 ? "" : "none";
 
-    chKicker.textContent = c.num ? "บทที่ " + c.num.padStart(2, "0") : (state.ch === 0 ? "ก่อนเริ่มต้น" : "หลักคิด");
+    chKicker.textContent = c.num ? U("chap") + " " + c.num.padStart(2, "0") : (state.ch === 0 ? U("before") : U("princ"));
     chTitle.textContent = c.title;
-    chMeta.textContent = c.tabs.length + " หัวข้อย่อย · ประมาณ " + Math.max(4, Math.round(wordCount(c) / 220)) + " นาที";
+    chMeta.textContent = U("meta").replace("{n}", c.tabs.length).replace("{m}", Math.max(4, Math.round(wordCount(c) / 220)));
     summaryEl.innerHTML = "<p>" + escapeHtml(c.summary) + "</p>";
     crumbChapter.textContent = c.short;
-    tabCount.textContent = c.tabs.length + " หัวข้อ";
+    tabCount.textContent = U("tabcount").replace("{n}", c.tabs.length);
 
-    /* tabs */
     tabsEl.innerHTML = "";
-    if (c.tabs.length > 1) {
-      tabsEl.style.display = "";
-      c.tabs.forEach((t, j) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "tab";
-        b.role = "tab";
-        b.innerHTML = '<span class="tab__num">' + (j + 1) + '</span><span class="tab__label">' + escapeHtml(cleanTab(t.title)) + "</span>";
-        b.setAttribute("aria-selected", j === state.tab ? "true" : "false");
-        b.addEventListener("click", () => {
-          state.tab = j;
-          renderTabsAndContent(c);
-          updateHash();
-        });
-        tabsEl.appendChild(b);
-      });
-    } else {
-      tabsEl.style.display = "none";
-    }
+    tabsEl.style.display = "none";
 
     renderTabsAndContent(c);
     renderAdvice(c);
@@ -134,24 +144,69 @@
     renderNav(searchEl.value);
     updateHash();
     updateProgress();
+    if (state.tab > 0) { spyLock = Date.now() + 1200; requestAnimationFrame(() => scrollToSec(state.tab, false)); setTimeout(() => scrollToSec(state.tab, false), 500); }
   }
 
   function renderTabsAndContent(c) {
-    [...tabsEl.children].forEach((b, j) => b.setAttribute("aria-selected", j === state.tab ? "true" : "false"));
-    const t = c.tabs[state.tab];
-    contentEl.innerHTML = t.html;
+    const multi = c.tabs.length > 1;
+    const note = lang === "en" ? '<div class="callout callout--note ennote" data-icon="🌐"><p>' + U("enote") + "</p></div>" : "";
+    contentEl.innerHTML = note + c.tabs.map((t, j) =>
+      '<section class="sec" id="sec-' + j + '" data-i="' + j + '">' +
+      (multi ? '<h2 class="sec__title">' + escapeHtml(t.title) + "</h2>" : "") + t.html + "</section>").join("");
     wrapTables();
-    const quizEl = contentEl.querySelector("[data-quiz]");
-    if (quizEl) initQuiz(quizEl);
-    contentEl.querySelectorAll("details.fold").forEach((d) => {
-      d.addEventListener("toggle", updateProgress);
-    });
-    const active = tabsEl.children[state.tab];
-    if (active && tabsEl.scrollWidth > tabsEl.clientWidth) {
-      active.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-    }
+    contentEl.querySelectorAll("[data-quiz]").forEach(initQuiz);
+    contentEl.querySelectorAll("details.fold").forEach((d) => d.addEventListener("toggle", updateProgress));
     updateProgress();
   }
+
+  /* ---------- sections: scroll-spy contents ---------- */
+  let spyLock = 0;
+  const secPill = document.getElementById("secPill");
+  function scrollToSec(j, smooth) {
+    const el = document.getElementById("sec-" + j);
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY - 84;
+    window.scrollTo({ top: Math.max(y, 0), behavior: smooth ? "smooth" : "auto" });
+  }
+  function goSec(j) {
+    const c = chapters[state.ch];
+    if (j < 0 || j >= c.tabs.length) return;
+    spyLock = Date.now() + 900;
+    state.tab = j; markSub(); updateHash(); scrollToSec(j, true);
+  }
+  function markSub() {
+    const c = chapters[state.ch];
+    navEl.querySelectorAll(".nav__sub button").forEach((b) => {
+      const i = +b.getAttribute("data-i");
+      b.classList.toggle("is-current", i === state.tab);
+      b.classList.toggle("is-done", i < state.tab);
+      if (i === state.tab) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    });
+    const cur = navEl.querySelector(".nav__sub .is-current");
+    if (cur) {
+      const nr = navEl.getBoundingClientRect(), r = cur.getBoundingClientRect();
+      if (r.top < nr.top + 50 || r.bottom > nr.bottom - 50) navEl.scrollTop += r.top - nr.top - nr.height / 2;
+    }
+    if (secPill) {
+      if (c.tabs.length > 1) {
+        secPill.hidden = false;
+        secPill.querySelector("span").textContent = (state.tab + 1) + "/" + c.tabs.length + " · " + c.tabs[state.tab].title;
+      } else secPill.hidden = true;
+    }
+  }
+  let spyTick = false;
+  function spy() {
+    spyTick = false;
+    if (Date.now() < spyLock) return;
+    const secs = contentEl.querySelectorAll(".sec");
+    if (secs.length < 2) return;
+    let cur = 0;
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= 160) cur = i; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = secs.length - 1;
+    if (cur !== state.tab) { state.tab = cur; markSub(); updateHash(); }
+  }
+  window.addEventListener("scroll", () => { if (!spyTick) { spyTick = true; requestAnimationFrame(spy); } }, { passive: true });
+  if (secPill) secPill.addEventListener("click", () => { sidebar.classList.add("is-open"); document.body.classList.add("nav-open"); menuToggle.setAttribute("aria-expanded", "true"); markSub(); });
 
   function wrapTables() {
     contentEl.querySelectorAll("table").forEach((tbl) => {
@@ -170,7 +225,7 @@
     }
     adviceEl.style.display = "";
     adviceEl.innerHTML =
-      "<h3>คำแนะนำจากบทนี้</h3><ul>" +
+      "<h3>" + U("advice") + "</h3><ul>" +
       c.advice.map((a) => "<li>" + escapeHtml(a) + "</li>").join("") +
       "</ul>";
   }
@@ -188,8 +243,8 @@
       b.addEventListener("click", () => { state = { ch: chapters.indexOf(c), tab: 0 }; render(); topOfView(); });
       return b;
     };
-    pagerEl.appendChild(mk(prev, "← ก่อนหน้า"));
-    pagerEl.appendChild(mk(next, "ถัดไป →", "right"));
+    pagerEl.appendChild(mk(prev, U("prev")));
+    pagerEl.appendChild(mk(next, U("next"), "right"));
   }
 
   function wordCount(c) {
@@ -599,9 +654,9 @@
     if (e.target.tagName === "INPUT") return;
     const c = chapters[state.ch];
     if (e.key === "ArrowRight" && state.tab < c.tabs.length - 1) {
-      state.tab++; renderTabsAndContent(c); updateHash();
+      goSec(state.tab + 1);
     } else if (e.key === "ArrowLeft" && state.tab > 0) {
-      state.tab--; renderTabsAndContent(c); updateHash();
+      goSec(state.tab - 1);
     }
   });
 
@@ -615,27 +670,74 @@
     if (!el) return;
     const numbered = chapters.filter((c) => c.num).length;
     const tabs = chapters.reduce((a, c) => a + c.tabs.length, 0);
-    el.textContent = numbered + " บท · " + tabs + " หัวข้อย่อย";
+    el.textContent = U("toc").replace("{c}", numbered).replace("{t}", tabs);
   })();
-  (function stats() {
-    const n = chapters.filter((c) => c.num).length, t = chapters.reduce((a, c) => a + c.tabs.length, 0);
-    const s1 = document.getElementById("statCh"), s2 = document.getElementById("statTabs");
-    if (s1) s1.textContent = n; if (s2) s2.textContent = t;
-  })();
-  let say = "m";
-  try { say = localStorage.getItem("say-gender") || "m"; } catch (e) {}
-  function applySay() {
-    document.querySelectorAll(".say").forEach((el) => { const v = el.getAttribute("data-" + say); if (el.textContent !== v) el.textContent = v; });
-    document.querySelectorAll("[data-say]").forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-say") === say ? "true" : "false"));
+  /* ---------- static i18n ---------- */
+  function applyStatic() {
+    document.documentElement.lang = lang === "en" ? "en" : "th";
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      if (el.dataset.th == null) el.dataset.th = el.innerHTML;
+      const v = I.ui[lang][el.getAttribute("data-i18n")];
+      el.innerHTML = v == null || v === "" ? el.dataset.th : v;
+    });
+    searchEl.placeholder = U("ph");
+    const lb = document.getElementById("langBtn");
+    if (lb) { lb.textContent = lang === "en" ? "ไทย" : "EN"; lb.setAttribute("aria-label", lang === "en" ? "เปลี่ยนเป็นภาษาไทย" : "Switch to English"); }
   }
-  document.querySelectorAll("[data-say]").forEach((b) => b.addEventListener("click", () => {
-    say = b.getAttribute("data-say");
-    try { localStorage.setItem("say-gender", say); } catch (e) {}
-    applySay();
-  }));
-  new MutationObserver(applySay).observe(contentEl, { childList: true, subtree: true });
+  const langBtn = document.getElementById("langBtn");
+  if (langBtn) langBtn.addEventListener("click", () => {
+    lang = lang === "en" ? "th" : "en";
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+    localize(); applyStatic(); render();
+    if (state.tab > 0) scrollToSec(state.tab, false);
+  });
+
+  /* ---------- save section as image ---------- */
+  const H2C = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+  function loadH2C() {
+    if (window.html2canvas) return Promise.resolve();
+    return new Promise((ok, no) => {
+      const s = document.createElement("script");
+      s.src = H2C; s.onload = ok; s.onerror = () => no(new Error("load"));
+      document.head.appendChild(s);
+    });
+  }
+  const saveBtn = document.getElementById("saveImg");
+  if (saveBtn) saveBtn.addEventListener("click", async () => {
+    const sec = contentEl.querySelector('.sec[data-i="' + state.tab + '"]');
+    if (!sec) return;
+    const label = saveBtn.querySelector("span"), old = label.textContent;
+    saveBtn.disabled = true; label.textContent = U("imgbusy");
+    let wrap;
+    try {
+      await loadH2C();
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const c = chapters[state.ch];
+      wrap = document.createElement("div");
+      wrap.className = "capture";
+      wrap.innerHTML = '<p class="capture__brand">' + document.querySelector(".brand__title").textContent + " · " + document.querySelector(".brand__kicker").textContent + "</p>" +
+        '<p class="capture__chap">' + escapeHtml(c.num ? U("chap") + " " + c.num + " · " + c.title : c.title) + '</p><div class="content"></div>' +
+        '<p class="capture__foot">' + (lang === "en" ? "General information based on Thai law and practice. Not personal legal, financial or medical advice." : "ข้อมูลทั่วไปตามกฎหมายและหน่วยงานของประเทศไทย ไม่ใช่คำปรึกษาเฉพาะบุคคลด้านกฎหมาย การเงิน หรือสุขภาพ") + "</p>";
+      const clone = sec.cloneNode(true);
+      clone.querySelectorAll("details").forEach((d) => { d.open = true; });
+      wrap.querySelector(".content").appendChild(clone);
+      document.body.appendChild(wrap);
+      const canvas = await window.html2canvas(wrap, { scale: Math.min(2, window.devicePixelRatio || 2), backgroundColor: "#FBF7F0", useCORS: true, windowWidth: 860 });
+      const t = chapters[state.ch].tabs[state.tab].title;
+      const m = t.match(/^(\d+(?:\.\d+)?)/);
+      const name = "hnueng-rue-song-" + GKEY + "-" + (m ? m[1].replace(".", "-") : chapters[state.ch].id) + ".png";
+      canvas.toBlob((blob) => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }, "image/png");
+    } catch (e) { alert(U("imgfail")); }
+    finally { if (wrap) wrap.remove(); saveBtn.disabled = false; label.textContent = old; applyStatic(); }
+  });
+
+  applyStatic();
   readHash();
   render();
-  applySay();
   if (state.ch === 0) setTimeout(updateProgress, 60);
 })();
