@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th" data-guide="couple">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>คู่มือคู่รัก · หนึ่งหรือสอง</title>
+<meta name="description" content="คู่มือสำหรับคู่รัก ครอบคลุมความสัมพันธ์ การอยู่ร่วมกัน การเงิน การแชร์ข้อมูล กฎหมาย และการรับมือเมื่อความสัมพันธ์สิ้นสุด" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500;600&family=Noto+Serif+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles-couple.css?v=1" />
+<link rel="stylesheet" href="extra.css?v=1" />
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="สารบัญ">
+  <button class="sidebar__close" id="navClose" type="button">ปิด</button>
+  <div class="sidebar__top">
+    <div class="brand">
+      <div class="brand__mark">คู่</div>
+      <div class="brand__text">
+        <p class="brand__kicker">คู่มือสำหรับสองคน</p>
+        <h1 class="brand__title">สิ่งที่ควรรู้ก่อนใช้ชีวิตร่วมกัน</h1>
+      </div>
+    </div>
+    <nav class="switch" aria-label="สลับคู่มือ">
+      <a href="./" class="switch__home">หน้าแรก</a>
+      <a href="single.html" class="">คนโสด</a>
+      <a href="couple.html" class="is-current">คู่รัก</a>
+    </nav>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
+      <input id="search" type="search" placeholder="ค้นหาหัวข้อ…" aria-label="ค้นหาหัวข้อ" />
+    </div>
+  </div>
+  <nav class="nav" id="nav" aria-label="หัวข้อทั้งหมด"></nav>
+  <div class="sidebar__foot">
+    <p class="sidebar__meta" id="tocMeta">14 บท · 109 หัวข้อย่อย</p>
+    <button class="ghost-btn" id="printBtn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"></path><rect x="4" y="9" width="16" height="7" rx="2"></rect><path d="M7 16h10v5H7z"></path></svg>
+      พิมพ์บทนี้
+    </button>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<main class="main" id="main">
+  <header class="topbar">
+    <div class="topbar__left">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="เปิดสารบัญ" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <span class="topbar__crumb" id="crumb">คู่มือคู่รัก</span>
+      <span class="topbar__sep">/</span>
+      <span class="topbar__chapter" id="crumbChapter">เริ่มต้น</span>
+    </div>
+    <div class="topbar__right">
+      <div class="say-toggle" role="group" aria-label="รูปแบบบทพูดตัวอย่าง">
+        <span>บทพูด</span>
+        <button type="button" data-say="m" aria-pressed="true">ผม…ครับ</button>
+        <button type="button" data-say="f" aria-pressed="false">หนู…ค่ะ</button>
+      </div>
+      <span class="topbar__count" id="tabCount"></span>
+    </div>
+  </header>
+
+  <div class="stage">
+    <section class="hero" id="hero">
+      <p class="hero__kicker">ฉบับปรับปรุง · ธันวาคม 2026</p>
+      <h2 class="hero__title">ความรักที่ดีทำให้คุณ<br /><em>มีพื้นที่เติบโต</em> ไม่ใช่แคบลง</h2>
+      <p class="hero__lead">
+        คู่มือนี้รวบรวมสิ่งที่คู่รักควรรู้และระวังไว้ในที่เดียว ตั้งแต่การคุยเรื่องเงิน
+        การเขียนข้อตกลงการอยู่ร่วมกัน การแชร์ข้อมูลส่วนตัว ไปจนถึงหลักกฎหมายไทย
+        และขั้นตอนรับมือเมื่อความสัมพันธ์เปลี่ยนไป
+      </p>
+      <div class="hero__stats">
+        <div><strong id="statCh">14</strong><span>บท</span></div>
+        <div><strong id="statTabs">109</strong><span>หัวข้อย่อย</span></div>
+        <div><strong>7</strong><span>แบบฟอร์ม</span></div>
+        <div><strong>3</strong><span>สายด่วนสำคัญ</span></div>
+      </div>
+      <p class="hero__note">
+        เลือกหัวข้อจากสารบัญด้านซ้ายได้ทันที เนื้อหาจะเปิดทางขวา และมีแท็บหัวข้อย่อยให้เลือกอีกชั้น
+      </p>
+    </section>
+
+    <article class="chapter" id="chapter" aria-live="polite">
+      <header class="chapter__head">
+        <p class="chapter__kicker" id="chKicker"></p>
+        <h2 class="chapter__title" id="chTitle"></h2>
+        <p class="chapter__meta" id="chMeta"></p>
+      </header>
+
+      <div class="summary" id="summary"></div>
+
+      <div class="tabs" id="tabs" role="tablist" aria-label="หัวข้อย่อย"></div>
+
+      <div class="content" id="content" role="tabpanel"></div>
+
+      <div class="advice" id="advice"></div>
+
+      <nav class="pager" id="pager" aria-label="ไปบทถัดไป"></nav>
+    </article>
+  </div>
+</main>
+</div>
+
+<script src="data-couple.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
