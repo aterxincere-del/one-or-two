@@ -8,9 +8,17 @@
   function localize() {
     chapters = lang === "en" ? BASE.map((c) => {
       const e = EN[c.id];
+      const eh = window.GUIDES_EN && window.GUIDES_EN[GKEY] && window.GUIDES_EN[GKEY][c.id];
       return e ? Object.assign({}, c, { title: e[0], short: e[1], summary: e[2], advice: e[3],
-        tabs: c.tabs.map((t, j) => Object.assign({}, t, { title: (e[4] && e[4][j]) || t.title })) }) : c;
+        tabs: c.tabs.map((t, j) => Object.assign({}, t, { title: (e[4] && e[4][j]) || t.title, html: (eh && eh[j]) || t.html })) }) : c;
     }) : BASE;
+  }
+  function loadEN(cb) {
+    if (window.GUIDES_EN && window.GUIDES_EN[GKEY]) return cb();
+    const s = document.createElement("script");
+    s.src = "en-" + GKEY + ".js?v=3";
+    s.onload = cb; s.onerror = cb;
+    document.head.appendChild(s);
   }
   function U(k) { const v = I.ui[lang] && I.ui[lang][k]; return v == null ? I.ui.th[k] : v; }
   localize();
@@ -149,7 +157,7 @@
 
   function renderTabsAndContent(c) {
     const multi = c.tabs.length > 1;
-    const note = lang === "en" ? '<div class="callout callout--note ennote" data-icon="🌐"><p>' + U("enote") + "</p></div>" : "";
+    const note = lang === "en" && U("enote") ? '<div class="callout callout--note ennote" data-icon="🌐"><p>' + U("enote") + "</p></div>" : "";
     contentEl.innerHTML = note + c.tabs.map((t, j) =>
       '<section class="sec" id="sec-' + j + '" data-i="' + j + '">' +
       (multi ? '<h2 class="sec__title">' + escapeHtml(t.title) + "</h2>" : "") + t.html + "</section>").join("");
@@ -356,7 +364,7 @@
         text: "ให้ถือว่าความปลอดภัยคือเรื่องแรก เตรียมกระเป๋าฉุกเฉิน ที่หมายปลอดภัย และคนที่รับรู้สถานการณ์ แล้วโทร 1300 หรือ 191 หากกำลังตกอยู่ในอันตราย" }
     ],
     flags: [
-      { si: 0, qi: 3, msg: "มีการถูกทำร้ายร่างกายเกิดขึ้น การถูกผลัก ตบตี หรือกักขัง ไม่ใช่เรื่องที่ต้องอดทน ให้ติดต่อ 1300 หรือ 191 และไปยังที่ที่ปลอดภัยก่อน" },
+      { si: 0, qi: 3, msg: "หากมีการถูกทำร้ายร่างกาย เช่น ถูกผลัก ตบตี หรือกักขัง นั่นไม่ใช่เรื่องที่ต้องอดทน ให้ติดต่อ 1300 หรือ 191 และไปยังที่ที่ปลอดภัยก่อน" },
       { si: 4, qi: 3, msg: "มีความคิดว่าชีวิตไม่มีทางออก ให้โทร 1323 หรือหาที่ปรึกษาทันที และบอกคนที่ไว้วางใจได้ว่าตอนนี้ต้องการความช่วยเหลือ" }
     ],
     showLow: false,
@@ -410,7 +418,7 @@
         text: "ชีวิตโดยรวมสมดุลดีแล้ว ให้รักษาด้วยการทบทวนทุกสามเดือน และแบ่งเวลาไปกับเป้าหมายระยะยาวที่ยังไม่ได้เริ่ม" }
     ],
     flags: [
-      { si: 1, qi: 1, when: "low", msg: "เงินสำรองยังไม่พอ ถ้ารายได้หายตอนนี้ คุณจะมีเวลาแก้ตัวน้อยมาก ให้เริ่มเก็บก่อนเพิ่มรายจ่ายใด ๆ และอ่านหัวข้อ 3.3" },
+      { si: 1, qi: 1, when: "low", msg: "เงินสำรองยังไม่พอ ถ้ารายได้หายตอนนี้ คุณจะมีเวลาตั้งหลักน้อยมาก ให้เริ่มเก็บก่อนเพิ่มรายจ่ายใด ๆ และอ่านหัวข้อ 3.3" },
       { si: 3, qi: 2, when: "low", msg: "การปฏิเสธยังยากสำหรับคุณ ซึ่งมักนำไปสู่การรับภาระเกินตัว ให้ฝึกบทพูดในหัวข้อ 7.6 และเริ่มจากคำขอเล็ก ๆ" }
     ],
     showLow: true,
@@ -473,7 +481,9 @@
   };
 
   function initQuiz(root) {
-    const cfg = { toxic: QUIZ_TOXIC, ready: QUIZ_READY, solo: QUIZ_SOLO, social: QUIZ_SOCIAL }[root.getAttribute("data-quiz")];
+    const cfgRaw = { toxic: QUIZ_TOXIC, ready: QUIZ_READY, solo: QUIZ_SOLO, social: QUIZ_SOCIAL }[root.getAttribute("data-quiz")];
+    const tq = (o) => typeof o === "string" ? (I.q[o] || o) : Array.isArray(o) ? o.map(tq) : (o && typeof o === "object") ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, tq(v)])) : o;
+    const cfg = lang === "en" ? tq(cfgRaw) : cfgRaw;
     const total = cfg.sections.reduce((a, s) => a + s.items.length, 0);
 
     root.innerHTML =
@@ -485,9 +495,9 @@
         "</div>" +
         '<div class="quiz__body"></div>' +
         '<div class="quiz__actions">' +
-          '<button type="button" class="quiz__btn quiz__submit">ดูผลคะแนน</button>' +
-          '<button type="button" class="quiz__btn quiz__btn--ghost quiz__reset">เริ่มใหม่</button>' +
-          '<p class="quiz__warn" hidden>ตอบให้ครบทุกข้อก่อนดูผลนะ</p>' +
+          '<button type="button" class="quiz__btn quiz__submit">' + U("q_submit") + '</button>' +
+          '<button type="button" class="quiz__btn quiz__btn--ghost quiz__reset">' + U("q_reset") + '</button>' +
+          '<p class="quiz__warn" hidden>' + U("q_warn") + '</p>' +
         "</div>" +
         '<div class="quiz__result" hidden></div>' +
       "</div>";
@@ -578,17 +588,17 @@
       if (cfg.showLow) {
         todo = picks.length
           ? '<div class="quiz__todo"><h5>' + cfg.lowHeading + "</h5><ul>" + picks.map((r) => "<li>" + r.text + "</li>").join("") + "</ul></div>"
-          : '<div class="quiz__todo"><h5>ทุกข้อได้คะแนนตั้งแต่ 3 ขึ้นไป</h5><p>ให้เขียนข้อตกลงเป็นลายลักษณ์อักษรและนัดทบทวนทุกหกเดือน เพื่อรักษาสิ่งที่ดีไว้</p></div>';
+          : '<div class="quiz__todo"><h5>' + U("q_all3h") + '</h5><p>' + U("q_all3p") + '</p></div>';
       } else {
         todo = picks.length
-          ? '<div class="quiz__todo"><h5>สัญญาณที่พบมากที่สุดในคำตอบของคุณ</h5><ul>' + picks.map((r) => "<li>" + r.text + "</li>").join("") + "</ul></div>"
-          : '<div class="quiz__todo"><h5>ไม่มีข้อใดที่ตอบว่าบ่อยหรือเกือบทุกครั้ง</h5><p>ให้รักษาสิ่งที่ดีไว้ และกลับมาทำแบบประเมินอีกครั้งหากมีอะไรเปลี่ยนไป</p></div>';
+          ? '<div class="quiz__todo"><h5>' + U("q_top") + '</h5><ul>' + picks.map((r) => "<li>" + r.text + "</li>").join("") + "</ul></div>"
+          : '<div class="quiz__todo"><h5>' + U("q_none") + '</h5><p>' + U("q_nonep") + '</p></div>';
       }
 
       res.hidden = false;
       res.innerHTML =
         '<div class="quiz__score quiz__score--' + band.tone + '">' +
-          '<div class="quiz__ring"><strong>' + pct + "</strong><span>จาก 100</span></div>" +
+          '<div class="quiz__ring"><strong>' + pct + "</strong><span>" + U("q_of100") + "</span></div>" +
           "<div><h4>" + band.name + "</h4><p>" + band.text + "</p></div>" +
         "</div>" +
         '<div class="quiz__bars">' +
@@ -688,8 +698,8 @@
   if (langBtn) langBtn.addEventListener("click", () => {
     lang = lang === "en" ? "th" : "en";
     try { localStorage.setItem("lang", lang); } catch (e) {}
-    localize(); applyStatic(); render();
-    if (state.tab > 0) scrollToSec(state.tab, false);
+    const go = () => { localize(); applyStatic(); render(); if (state.tab > 0) scrollToSec(state.tab, false); };
+    if (lang === "en") loadEN(go); else go();
   });
 
   /* ---------- save section as image ---------- */
@@ -736,8 +746,9 @@
     finally { if (wrap) wrap.remove(); saveBtn.disabled = false; label.textContent = old; applyStatic(); }
   });
 
-  applyStatic();
-  readHash();
-  render();
-  if (state.ch === 0) setTimeout(updateProgress, 60);
+  function boot() {
+    localize(); applyStatic(); readHash(); render();
+    if (state.ch === 0) setTimeout(updateProgress, 60);
+  }
+  if (lang === "en") loadEN(boot); else boot();
 })();
