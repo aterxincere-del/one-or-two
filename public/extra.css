@@ -94,3 +94,36 @@
 .hub__lang{position:absolute;right:0;top:-8px}
 .hub__tools{display:flex;justify-content:flex-end;margin-bottom:6px}
 @media print{.secpill,.tb-btn,.notice{display:none!important}}
+
+/* ---------- ATER Studio links ---------- */
+:root{--ater:#ACE7E3;--ater-deep:#0F3B38}
+.ater-sp{width:18px;height:18px;flex:0 0 auto;fill:currentColor}
+.ater-card{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:14px;
+  border:1px solid rgba(172,231,227,.4);background:linear-gradient(135deg,rgba(172,231,227,.16),rgba(172,231,227,.05));
+  color:#E6FAF8;transition:background .2s,transform .2s,border-color .2s}
+.ater-card:hover{background:rgba(172,231,227,.22);border-color:var(--ater);transform:translateY(-1px)}
+.ater-card .ater-sp{color:var(--ater);width:20px;height:20px}
+.ater-card__txt{display:flex;flex-direction:column;line-height:1.3;flex:1;min-width:0}
+.ater-card__txt b{font-family:var(--serif);font-size:.95rem;letter-spacing:.02em;color:#fff}
+.ater-card__txt small{font-size:.74rem;color:rgba(230,250,248,.75)}
+.ater-card__go{color:var(--ater);font-size:1.05rem;transition:transform .2s}
+.ater-card:hover .ater-card__go{transform:translateX(3px)}
+.ater-strip{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:28px 0 0;padding:20px 24px;
+  border-radius:18px;color:var(--ater-deep);background:linear-gradient(135deg,#ACE7E3 0%,#D4F4F1 60%,#EAFBF9 100%);
+  box-shadow:0 10px 30px -14px rgba(15,59,56,.45)}
+.ater-strip::after{content:"";position:absolute;right:-34px;top:-34px;width:130px;height:130px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.65),rgba(255,255,255,0) 70%);pointer-events:none}
+.ater-strip>.ater-sp{width:30px;height:30px;color:var(--ater-deep)}
+.ater-strip__txt{display:flex;flex-direction:column;flex:1;min-width:200px;line-height:1.4}
+.ater-strip__txt b{font-family:var(--serif);font-size:1.2rem;letter-spacing:.03em}
+.ater-strip__txt span{font-size:var(--text-sm);opacity:.85}
+.ater-strip__btn{position:relative;z-index:1;display:inline-flex;align-items:center;padding:10px 20px;border-radius:999px;
+  background:var(--ater-deep);color:#EAFBF9;font-weight:600;font-size:var(--text-sm);transition:transform .2s,box-shadow .2s}
+.ater-strip__btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px -8px rgba(15,59,56,.7)}
+.ater-pill{display:inline-flex;align-items:center;gap:7px;margin-right:auto;padding:6px 14px 6px 11px;border-radius:999px;
+  background:var(--ater);color:var(--ater-deep);font-size:.8rem;font-weight:600;letter-spacing:.02em;transition:transform .2s,box-shadow .2s}
+.ater-pill .ater-sp{width:15px;height:15px}
+.ater-pill:hover{transform:translateY(-1px);box-shadow:0 6px 14px -8px rgba(15,59,56,.6)}
+.hub__tools{align-items:center}
+@media (max-width:480px){.ater-strip{padding:18px}.ater-strip__btn{width:100%;justify-content:center}}
+@media print{.ater-strip,.ater-card,.ater-pill{display:none!important}}

@@ -16,7 +16,7 @@
   function loadEN(cb) {
     if (window.GUIDES_EN && window.GUIDES_EN[GKEY]) return cb();
     const s = document.createElement("script");
-    s.src = "en-" + GKEY + ".js?v=3";
+    s.src = "en-" + GKEY + ".js?v=4";
     s.onload = cb; s.onerror = cb;
     document.head.appendChild(s);
   }
